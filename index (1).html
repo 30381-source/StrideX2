@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StrideX POS</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;1,700;1,800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- เข้าสู่ระบบ / สมัครสมาชิก -->
+<section id="auth">
+  <div class="hero">
+    <div class="logo">Stride<span>X</span></div>
+    <h1>ก้าวให้ไกลกว่าเดิม</h1>
+    <p>ระบบขายหน้าร้านรองเท้ากีฬา ดูสต๊อก ขายของ และสรุปยอดได้ในที่เดียว</p>
+  </div>
+  <div class="panel">
+    <div class="tabs">
+      <button class="on" data-t="login">เข้าสู่ระบบ</button>
+      <button data-t="reg">สมัครใช้งาน</button>
+    </div>
+    <form id="login">
+      <label>ชื่อผู้ใช้<input name="user" required autocomplete="username"></label>
+      <label>รหัสผ่าน<input name="pass" type="password" required autocomplete="current-password"></label>
+      <button class="primary">เข้าสู่ระบบ</button>
+    </form>
+    <form id="reg" hidden>
+      <label>ชื่อ-นามสกุล<input name="name" required></label>
+      <label>ชื่อผู้ใช้<input name="user" required autocomplete="username"></label>
+      <label>รหัสผ่าน (อย่างน้อย 6 ตัว)<input name="pass" type="password" required autocomplete="new-password"></label>
+      <button class="primary">สร้างบัญชี</button>
+      <small>บัญชีแรกของระบบจะเป็นเจ้าของร้าน บัญชีถัดไปเป็นพนักงาน</small>
+    </form>
+    <p id="authMsg" role="alert"></p>
+  </div>
+</section>
+
+<!-- ตัวระบบ POS -->
+<div id="app" hidden>
+  <header>
+    <div class="logo">Stride<span>X</span></div>
+    <nav>
+      <button class="on" data-v="shop">ขายสินค้า</button>
+      <button data-v="sum">สรุปยอดขาย <i class="live"></i></button>
+      <button data-v="back" hidden>หลังร้าน</button>
+      <button data-v="help">คู่มือ</button>
+    </nav>
+    <div class="who"><span id="clock"></span><b id="me"></b><button id="out" class="ghost">ออกจากระบบ</button></div>
+  </header>
+
+  <main id="shop">
+    <div class="left">
+      <p class="hint">กด “เพิ่มลงบิล” เพื่อใส่รองเท้าลงบิลทางขวา ตัวเลข “เหลือ … คู่” คือสต๊อกที่ยังขายได้ (ตัวเลขสีแดง = เหลือไม่เกิน 5 คู่) สต๊อกจะถูกหักจริงตอนกดชำระเงิน</p>
+      <div class="tools">
+        <input id="search" placeholder="ค้นหารุ่นรองเท้า">
+        <div id="cats"></div>
+      </div>
+      <div id="grid"></div>
+    </div>
+    <aside class="bill">
+      <h2>บิลปัจจุบัน</h2>
+      <ul id="cart"></ul>
+      <div class="sumrow"><span>ยอดรวม</span><b id="total">฿0</b></div>
+      <select id="method">
+        <option>เงินสด</option><option>โอน / พร้อมเพย์</option><option>บัตรเครดิต</option>
+      </select>
+      <button id="pay" class="primary" disabled>ชำระเงิน</button>
+    </aside>
+  </main>
+
+  <main id="sum" hidden>
+    <p class="hint">หน้านี้นับเฉพาะยอดขายของวันนี้ และอัปเดตทันทีเมื่อมีการชำระเงิน (รีเซ็ตเองหลังเที่ยงคืน)</p>
+    <div class="stats" id="stats"></div>
+    <div class="cols">
+      <section><h2>ยอดขายรายชั่วโมง (วันนี้)</h2><div id="chart"></div></section>
+      <section><h2>รุ่นขายดี</h2><ol id="top"></ol></section>
+      <section class="wide"><h2>บิลล่าสุด</h2><ul id="recent"></ul></section>
+    </div>
+  </main>
+  <main id="back" hidden>
+    <p class="hint">พื้นที่ของเจ้าของร้าน: จัดการสินค้า ดูประวัติการขาย และดูคำแนะนำเรื่องสต๊อก พนักงานจะไม่เห็นเมนูนี้</p>
+    <div class="stats" id="bstats"></div>
+    <section class="box"><h2>คำแนะนำสำหรับร้านของคุณ</h2><ul id="tips"></ul></section>
+    <section class="box">
+      <div class="row"><h2>สินค้าและสต๊อก</h2><button class="primary add" data-new>+ เพิ่มสินค้า</button></div>
+      <div class="tblwrap"><table><thead><tr><th>รูป</th><th>รุ่น</th><th>หมวด</th><th>ราคา</th><th>สต๊อก</th><th></th></tr></thead><tbody id="ptable"></tbody></table></div>
+    </section>
+    <section class="box">
+      <div class="row"><h2>ประวัติการขาย (50 บิลล่าสุด)</h2><button class="ghost" id="csv">ดาวน์โหลด CSV</button></div>
+      <div class="tblwrap"><table><thead><tr><th>บิล</th><th>เวลา</th><th>ผู้ขาย</th><th>ชำระ</th><th>รายการ</th><th>ยอด</th></tr></thead><tbody id="stable"></tbody></table></div>
+    </section>
+    <section class="box"><h2>ทีมงาน</h2><ul id="team"></ul></section>
+  </main>
+
+  <main id="help" hidden>
+    <details open><summary>เริ่มต้นใช้งาน</summary><ul>
+      <li>บัญชีแรกที่สมัครจะเป็น “เจ้าของร้าน” ซึ่งเห็นเมนูหลังร้านและปุ่มเติมสต๊อก</li>
+      <li>พนักงานสมัครบัญชีเองได้จากหน้าสมัคร จะเป็นสิทธิ์ “พนักงาน” ขายของและดูสรุปยอดได้ แต่แก้สินค้าไม่ได้</li>
+    </ul></details>
+    <details><summary>วิธีขายสินค้า</summary><ul>
+      <li>เลือกหมวดหรือพิมพ์ค้นหารุ่น แล้วกด “เพิ่มลงบิล” ปรับจำนวนด้วยปุ่ม + และ −</li>
+      <li>เลือกวิธีชำระเงิน แล้วกด “ชำระเงิน” ระบบจะบันทึกบิลและหักสต๊อกให้ทันที</li>
+      <li>ระบบไม่ให้ใส่เกินจำนวนที่มี และรุ่นที่หมดจะกดซื้อไม่ได้</li>
+    </ul></details>
+    <details><summary>อ่านตัวเลขสต๊อกและสรุปยอดขาย</summary><ul>
+      <li>“เหลือ X คู่” คือสต๊อกจริงหักด้วยจำนวนที่อยู่ในบิลตอนนี้ สีแดงคือเหลือไม่เกิน 5 คู่</li>
+      <li>หน้าสรุปยอดขายแสดงข้อมูลของวันนี้ กราฟแสดงยอดแต่ละชั่วโมง ช่วยดูช่วงเวลาที่ขายดี</li>
+      <li>ถ้าเปิดระบบหลายแท็บ ยอดขายจะอัปเดตตามกันเอง</li>
+    </ul></details>
+    <details><summary>หลังร้าน และที่มาของคำแนะนำ</summary><ul>
+      <li>เพิ่ม แก้ไข หรือลบสินค้าได้ รวมถึงอัปโหลดรูปจริง ถ้าไม่อัปโหลด ระบบจะใช้ภาพวาดรองเท้าตามหมวดและสีที่เลือก</li>
+      <li>แจ้งสีส้ม: สต๊อกเหลือพอขายไม่ถึง 7 วัน (คำนวณจากยอดขายเฉลี่ย 7 วันล่าสุด) หรือเหลือไม่เกิน 5 คู่</li>
+      <li>แจ้งสีเหลือง: มีของ 30 คู่ขึ้นไปแต่ไม่ขายออกเลยใน 7 วัน ควรทำโปรโมชัน</li>
+      <li>ปุ่ม “ดาวน์โหลด CSV” ใช้ส่งประวัติการขายไปเปิดใน Excel หรือทำบัญชี</li>
+    </ul></details>
+    <details><summary>ข้อควรรู้ และขั้นต่อไปที่แนะนำ</summary><ul>
+      <li>ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้ ถ้าล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย จึงควรดาวน์โหลด CSV เก็บไว้เป็นระยะ</li>
+      <li>ถ้าจะใช้หลายเครื่องหรือหลายสาขา ควรต่อฐานข้อมูลกลางและย้ายระบบล็อกอินไปฝั่งเซิร์ฟเวอร์</li>
+      <li>ฟีเจอร์ที่ร้านรองเท้ามักต้องใช้ต่อ: ไซส์และสีของแต่ละรุ่น บาร์โค้ด ใบเสร็จ ส่วนลด และการรับคืนสินค้า</li>
+    </ul></details>
+  </main>
+
+  <dialog id="pdlg"><form id="pf" method="dialog">
+    <h2 id="ptitle"></h2>
+    <label>ชื่อรุ่น<input id="pname" required></label>
+    <label>หมวดหมู่<input id="pcat" list="catlist" required></label><datalist id="catlist"></datalist>
+    <div class="two">
+      <label>ราคา (บาท)<input id="ppr" type="number" min="0" required></label>
+      <label>สต๊อก (คู่)<input id="pst" type="number" min="0" required></label>
+    </div>
+    <label>สีหลักของภาพวาด<input id="pc1" type="color"></label>
+    <label>รูปสินค้าจริง (ไม่บังคับ)<input id="pimg" type="file" accept="image/*"></label>
+    <img id="ppre" alt="ตัวอย่างรูปสินค้า">
+    <div class="acts"><button type="button" class="ghost" id="pclr">ใช้ภาพวาดอัตโนมัติ</button><button type="button" class="ghost" id="pcancel">ยกเลิก</button><button class="primary">บันทึก</button></div>
+  </form></dialog>
+</div>
+
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
